@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-11-30
+
+### Changed
+
+- Released from its own repository, [emu198x/nintendo-game-boy-mbc](https://github.com/emu198x/nintendo-game-boy-mbc), with its history. Adds tests for writes to cartridge RAM that isn't fitted; no change in behaviour.
+
 ## 0.1.0
 
 ### Added
