@@ -557,3 +557,62 @@ fn mbc5_ram_bank_uses_4_bit_select() {
     cart.write_rom(0x4000, 0x0F);
     assert_eq!(cart.read_ram(0xA000), 0xCD);
 }
+
+// -- RAM that isn't fitted ----------------------------------------------
+
+#[test]
+fn writes_to_ram_that_is_not_fitted_are_dropped() {
+    let carts = [
+        // A ROM-only cart with 2 KiB wired: $A800 is past its end.
+        (CartType::RomOnly { battery: false }, 0x0800, 0xA800),
+        (
+            CartType::Mbc1 {
+                ram: false,
+                battery: false,
+            },
+            0,
+            0xA000,
+        ),
+        (
+            CartType::Mbc3 {
+                ram: false,
+                battery: false,
+                rtc: false,
+            },
+            0,
+            0xA000,
+        ),
+        (
+            CartType::Mbc5 {
+                ram: false,
+                battery: false,
+                rumble: false,
+            },
+            0,
+            0xA000,
+        ),
+    ];
+    for (cart_type, ram_size, addr) in carts {
+        let mut cart = Cartridge::new(build_rom(4), cart_type, ram_size);
+        cart.write_rom(0x0000, 0x0A); // enable RAM
+        cart.write_rom(0x4000, 0x00); // RAM bank 0
+        cart.write_ram(addr, 0x42);
+        assert_eq!(cart.read_ram(addr), 0xFF, "{cart_type:?}");
+        assert!(cart.ram().iter().all(|&byte| byte == 0xFF), "{cart_type:?}");
+    }
+}
+
+#[test]
+fn advancing_the_clock_of_a_cart_without_one_does_nothing() {
+    let mut cart = Cartridge::new(
+        build_rom(4),
+        CartType::Mbc1 {
+            ram: true,
+            battery: true,
+        },
+        0x2000,
+    );
+    cart.advance_rtc(3_600);
+    assert!(!cart.has_rtc());
+    assert!(cart.rtc_save_footer().is_none());
+}
