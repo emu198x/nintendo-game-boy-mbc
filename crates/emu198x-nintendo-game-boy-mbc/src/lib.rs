@@ -11,7 +11,7 @@
 //! the main deviations from MBC1.
 //!
 //! The cart-type byte lives at ROM offset `$0147`; the header parser
-//! in [`format-nintendo-game-boy-cartridge`] (landing next) decodes
+//! in the `format198x-nintendo-game-boy-cartridge` crate decodes
 //! it to a [`CartType`] value and passes it plus the RAM-size byte
 //! to [`Cartridge::new`].
 
